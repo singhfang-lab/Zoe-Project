@@ -150,3 +150,24 @@ def percentile(values: list[float], p: float) -> float | None:
         return None
     v = sorted(values)
     return v[min(len(v) - 1, int(round(p * (len(v) - 1))))]
+
+
+def segment_truth(ref: list[RefLine], hyp: list[Segment]) -> list[Counter]:
+    """每句转写结果里，对齐上的字词实际是谁说的（按参考原话）。返回每句一个计数器。"""
+    ref_tok: list[str] = []
+    ref_spk: list[str] = []
+    for line in ref:
+        t = tokens(line.text)
+        ref_tok += t
+        ref_spk += [line.speaker] * len(t)
+    hyp_tok: list[str] = []
+    hyp_seg: list[int] = []
+    for k, seg in enumerate(hyp):
+        t = tokens(seg.text)
+        hyp_tok += t
+        hyp_seg += [k] * len(t)
+    out = [Counter() for _ in hyp]
+    for op, i, j in align(ref_tok, hyp_tok):
+        if op == "ok":
+            out[hyp_seg[j]][ref_spk[i]] += 1
+    return out

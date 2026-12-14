@@ -13,6 +13,8 @@ Transcribe = Callable[[bytes, int, float], list[Segment]]
 def get(name: str) -> Transcribe:
     if name == "soniox":
         from .soniox import transcribe
+    elif name == "soniox-file":
+        from .soniox_file import transcribe
     elif name == "modulate":
         from .modulate import transcribe
     elif name == "bailian":
@@ -20,5 +22,5 @@ def get(name: str) -> Transcribe:
     elif name == "fake":
         from .fake import transcribe
     else:
-        raise SystemExit(f"不认识的转写服务：{name}（可选 soniox、modulate、bailian、fake）")
+        raise SystemExit(f"不认识的转写服务：{name}（可选 soniox、soniox-file、modulate、bailian、fake）")
     return transcribe

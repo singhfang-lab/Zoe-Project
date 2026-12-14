@@ -14,6 +14,14 @@ def test_tokens_mixed_languages():
     assert tokens("Hey Zoe，他们说 Terima kasih!") == ["hey", "zoe", "他", "们", "说", "terima", "kasih"]
 
 
+def test_number_spellings_are_not_errors():
+    assert tokens("两天") == tokens("2天")
+    assert tokens("还有三千台") == tokens("还有3000台")
+    assert tokens("forty minutes") == tokens("40 minutes")
+    assert tokens("dua ratus juta rupiah") == tokens("200 juta rupiah")
+    assert tokens("每台1,200") == tokens("每台一千二")
+
+
 def test_align_counts():
     ops = [op for op, _, _ in align(list("abcd"), list("axcde"))]
     assert ops == ["ok", "sub", "ok", "ok", "ins"]
@@ -35,7 +43,7 @@ def test_error_rate_and_speakers():
     assert s.errors == 0
     assert s.other_tokens == 4 and s.other_as_owner == 4
 
-    wrong = [Segment("明天十点开", "1", 0, 2)]
+    wrong = [Segment("后天九点开", "1", 0, 2)]
     s = score_clip(ref, wrong)
     assert (s.sub, s.dele, s.ins) == (1, 5, 0)
 

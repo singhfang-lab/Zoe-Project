@@ -11,9 +11,30 @@ _CJK = r"㐀-䶿一-鿿豈-﫿"
 _TOKEN = re.compile(rf"[{_CJK}]|[a-z0-9]+(?:'[a-z]+)?")
 
 
+# 数字有很多种写法（“两天”“2天”、“三千”“3000”、“forty”“40”、“dua ratus”“200”），
+# 写法不同不算转写错。所以把连续的数字词并成一个记号：只比“这里有个数”，不比数值。
+# 代价：数值本身听错（一千二听成一千三）这里看不出来，要靠回忆题另外查。
+NUMBER = "〈数〉"
+_NUMBER_WORDS = set(
+    "零 〇 一 二 两 三 四 五 六 七 八 九 十 百 千 万 亿 "
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion "
+    "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas belas puluh "
+    "seratus ratus seribu ribu sejuta juta miliar".split()
+)
+
+
 def tokens(text: str) -> list[str]:
     text = unicodedata.normalize("NFKC", text).lower()
-    return _TOKEN.findall(text)
+    text = re.sub(r"(?<=\d)[,.](?=\d)", "", text)  # 1,200 和 1.200 都当成 1200
+    out: list[str] = []
+    for tok in _TOKEN.findall(text):
+        if tok.isdigit() or tok in _NUMBER_WORDS:
+            if not out or out[-1] != NUMBER:
+                out.append(NUMBER)
+        else:
+            out.append(tok)
+    return out
 
 
 def align(ref: list[str], hyp: list[str]) -> list[tuple[str, int | None, int | None]]:
