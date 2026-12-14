@@ -30,8 +30,8 @@
 4. **跑。** 密钥只放在环境变量里，不写进任何文件。
    ```bash
    cd eval && pip install -r requirements.txt
-   export SONIOX_API_KEY=...        # 以及 / 或者 DASHSCOPE_API_KEY
-   python -m zoe_eval.run 录音 --服务 soniox bailian
+   export SONIOX_API_KEY=...        # 以及 / 或者 MODULATE_API_KEY
+   python -m zoe_eval.run 录音 --服务 soniox modulate
    ```
    成绩单在 `eval/结果/成绩单.md`。已跑过的录音不会重复计费；改了参考原话后只重新打分：`python -m zoe_eval.report 录音`。
 
