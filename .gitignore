@@ -1,0 +1,7 @@
+/omi/
+/eval/录音/
+/eval/结果/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env*
